@@ -8,7 +8,7 @@ This file is the working plan. `Lexis.md` holds the original requirements. Where
 
 | Phase | Deliverable | State |
 |---|---|---|
-| 0 | Project skeleton and local checks | Not started |
+| 0 | Project skeleton and local checks | Done |
 | 1 | Data ingestion and synthetic generator | Not started |
 | 2 | Expression trees and safe evaluator | Not started |
 | 3 | Symbolic regression and Pareto front | Not started |
@@ -29,7 +29,7 @@ Lexis has three surfaces over one Python library:
 
 1. **CLI.** The main interface. Everything Lexis can do is available here.
 2. **Local workbench.** `lexis ui` starts a server on `127.0.0.1` and opens a browser. The user loads a CSV, sets units, starts a run, and watches the Pareto front fill in.
-3. **Landing page.** A static React site that explains the project and shows real results. It runs no discovery code and has no playground. To use Lexis, the visitor installs it.
+3. **Landing page.** A static React site that explains the project and shows real results. It is hosted on Vercel, runs no discovery code, and has no playground. To use Lexis, the visitor installs it.
 
 All computation happens on the user's machine. There is no hosted backend, account, or telemetry.
 
@@ -169,10 +169,10 @@ positive = ["period"]
 
 ### Phase 0: Skeleton
 
-- [ ] `pyproject.toml`, package layout, MIT licence, `.gitignore`
-- [ ] `make setup`, `make check`, `make test`
-- [ ] Ruff, mypy, and pytest configured
-- [ ] `lexis --version` works after `pip install -e .`
+- [x] `pyproject.toml`, package layout, MIT licence, `.gitignore`
+- [x] `make setup`, `make check`, `make test`
+- [x] Ruff, mypy, and pytest configured
+- [x] `lexis --version` works after `pip install -e .`
 
 **Exit test:** a fresh clone passes `make setup && make check`.
 
@@ -292,7 +292,7 @@ This phase completes the definition of done in `Lexis.md`.
 - [ ] Sections: the problem, how it works, case studies, benchmarks, install
 - [ ] Benchmark figures read from the committed results file
 - [ ] Responsive, accessible, respects reduced motion, Lighthouse 95 or higher
-- [ ] Deployed to GitHub Pages with a local `npm run deploy`
+- [ ] Deployed to Vercel from `web/landing`
 - [ ] README: one-line pitch, demo recording, quick start, results, design notes, limitations
 - [ ] Short docs: how the search works, how verdicts are decided, how to add an operator
 - [ ] Version 0.1.0 tagged, with a wheel attached to the GitHub release
