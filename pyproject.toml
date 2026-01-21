@@ -69,5 +69,6 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["tests"]
 addopts = "-q"
 markers = ["slow: end-to-end discovery runs that take several seconds"]
