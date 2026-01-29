@@ -116,6 +116,7 @@ def test_derivatives_match_finite_differences(expr):
         ("0*x + 3", "3"),
         ("a - (b - c)", "a + c - b"),
         ("1 - x", "1 - x"),
+        ("sqrt(x^2)*sqrt(x^2)", "x^2"),
     ],
 )
 def test_simplify_examples(source, expected):

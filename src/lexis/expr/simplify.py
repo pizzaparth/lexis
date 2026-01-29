@@ -101,7 +101,17 @@ def _times(a: tuple[float, Factors], b: tuple[float, Factors]) -> tuple[float, F
     factors = dict(a[1])
     for base, power in b[1].items():
         factors[base] = factors.get(base, Fraction(0)) + power
-    return _fold_mul(a[0], b[0]), {f: p for f, p in factors.items() if p != 0}
+    return _expand(_fold_mul(a[0], b[0]), {f: p for f, p in factors.items() if p != 0})
+
+
+def _expand(scale: float, factors: Factors) -> tuple[float, Factors]:
+    """Open up a compound base once its power is whole again, as in `sqrt(x^2)^2 = x^2`."""
+    for base, power in factors.items():
+        compound = isinstance(base, Pow) or (isinstance(base, Binary) and base.op in "*/")
+        if compound and power.denominator == 1:
+            rest = {f: p for f, p in factors.items() if f is not base}
+            return _times((scale, rest), _raise(_product(base), power))
+    return scale, factors
 
 
 def _fold_mul(a: float, b: float) -> float:
@@ -114,7 +124,7 @@ def _raise(product: tuple[float, Factors], q: Fraction) -> tuple[float, Factors]
     if q == 0:
         return 1.0, {}
     if q.denominator == 1:
-        return _const_power(scale, q), {f: p * q for f, p in factors.items()}
+        return _expand(_const_power(scale, q), {f: p * q for f, p in factors.items()})
     if not factors:
         return _const_power(scale, q), {}
     if scale < 0:
