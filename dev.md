@@ -9,8 +9,8 @@ This file is the working plan. `Lexis.md` holds the original requirements. Where
 | Phase | Deliverable | State |
 |---|---|---|
 | 0 | Project skeleton and local checks | Done |
-| 1 | Data ingestion and synthetic generator | Not started |
-| 2 | Expression trees and safe evaluator | Not started |
+| 1 | Data ingestion and synthetic generator | Done |
+| 2 | Expression trees and safe evaluator | Done |
 | 3 | Symbolic regression and Pareto front | Not started |
 | 4 | Units and physics constraints | Not started |
 | 5 | Sparse regression and ODE discovery | Not started |
@@ -178,26 +178,26 @@ positive = ["period"]
 
 ### Phase 1: Data
 
-- [ ] CSV and TSV loading with clear errors for bad columns
-- [ ] Missing, duplicate, and non-finite rows handled by an explicit policy, with counts reported
-- [ ] Optional measurement-uncertainty column, used as fit weights
-- [ ] Random, extrapolation, and time splits
-- [ ] Reversible scaling
-- [ ] Metadata: units, descriptions, source, licence
-- [ ] Synthetic generator for static equations and ODE systems, with noise control
-- [ ] `lexis synth`
+- [x] CSV and TSV loading with clear errors for bad columns
+- [x] Missing, duplicate, and non-finite rows handled by an explicit policy, with counts reported
+- [x] Optional measurement-uncertainty column, used as fit weights
+- [x] Random, extrapolation, and time splits
+- [x] Reversible scaling
+- [x] Metadata: units, descriptions, source, licence
+- [x] Synthetic generator for static equations and ODE systems, with noise control
+- [x] `lexis synth`
 
 **Exit test:** scaling round-trips within floating-point tolerance, and splits never overlap (property tests).
 
 ### Phase 2: Expressions
 
-- [ ] Immutable nodes for constants, variables, unary, and binary operators
-- [ ] Operator registry: `+ - * / pow sqrt exp log sin cos tanh`
-- [ ] Vectorised postfix evaluator with invalid-value reasons
-- [ ] Forward-mode derivatives with respect to constants
-- [ ] Simplification and canonical form
-- [ ] Complexity and description length
-- [ ] Parser, plus export to text, LaTeX, SymPy, Python, and JSON
+- [x] Immutable nodes for constants, variables, unary, and binary operators
+- [x] Operator registry: `+ - * / pow sqrt exp log sin cos tanh`
+- [x] Vectorised postfix evaluator with invalid-value reasons
+- [x] Forward-mode derivatives with respect to constants
+- [x] Simplification and canonical form
+- [x] Complexity and description length
+- [x] Parser, plus export to text, LaTeX, SymPy, Python, and JSON
 
 **Exit test:** simplification preserves values on random trees, derivatives match finite differences, and parse/print round-trips.
 
