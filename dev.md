@@ -11,8 +11,8 @@ This file is the working plan. `Lexis.md` holds the original requirements. Where
 | 0 | Project skeleton and local checks | Done |
 | 1 | Data ingestion and synthetic generator | Done |
 | 2 | Expression trees and safe evaluator | Done |
-| 3 | Symbolic regression and Pareto front | Not started |
-| 4 | Units and physics constraints | Not started |
+| 3 | Symbolic regression and Pareto front | Done |
+| 4 | Units and physics constraints | Done |
 | 5 | Sparse regression and ODE discovery | Not started |
 | 6 | Statistical validation and reports | Not started |
 | 7 | Local workbench (web UI) | Not started |
@@ -203,27 +203,27 @@ positive = ["period"]
 
 ### Phase 3: Symbolic regression
 
-- [ ] Random tree generation within depth and complexity limits
-- [ ] Tournament selection, crossover, mutation, elitism
-- [ ] Constant fitting with Levenberg-Marquardt
-- [ ] Island populations across processes
-- [ ] Duplicate removal
-- [ ] Pareto archive of error against complexity
-- [ ] Budgets by time, evaluations, and target error
-- [ ] Seeded runs that repeat exactly
-- [ ] `lexis discover` with a live Pareto table
+- [x] Random tree generation within depth and complexity limits
+- [x] Tournament selection, crossover, mutation, elitism
+- [x] Constant fitting with Levenberg-Marquardt
+- [x] Island populations across processes
+- [x] Duplicate removal
+- [x] Pareto archive of error against complexity
+- [x] Budgets by time, evaluations, and target error
+- [x] Seeded runs that repeat exactly
+- [x] `lexis discover` with a live Pareto table
 
 **Exit test:** recovers at least 8 of 10 simple noiseless equations in under 60 seconds each on a laptop, and two runs with one seed match exactly.
 
 ### Phase 4: Physics constraints
 
-- [ ] Dimension vectors and unit propagation
-- [ ] `infer` and `strict` modes, with required constant units reported
-- [ ] Dimension check used during search as well as at the end
-- [ ] Positivity, bounds, symmetry, and monotonicity checks
-- [ ] Known constants and parameter ranges
-- [ ] Plausibility reported separately from fit
-- [ ] Every active constraint listed in the output
+- [x] Dimension vectors and unit propagation
+- [x] `infer` and `strict` modes, with required constant units reported
+- [x] Dimension check used during search as well as at the end
+- [x] Positivity, bounds, symmetry, and monotonicity checks
+- [x] Known constants and parameter ranges
+- [x] Plausibility reported separately from fit
+- [x] Every active constraint listed in the output
 
 **Exit test:** a set of dimensionally wrong expressions is fully rejected, a matching valid set is fully accepted, and the search effort saved by units is measured.
 
