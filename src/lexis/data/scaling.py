@@ -41,7 +41,7 @@ class Scaling:
         }
         out = substitute(expr, swaps)
         top = self.factors.get(self.target, 1.0)
-        return simplify(Const(top) * out) if swaps or top != 1.0 else out
+        return simplify(Const(top) * out if top != 1.0 else out)
 
 
 def fit_scaling(columns: Mapping[str, Array], target: str) -> Scaling:
