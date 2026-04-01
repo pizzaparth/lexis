@@ -66,8 +66,13 @@ def _text(expr: Expr, digits: int | None, caret: str) -> tuple[str, int]:
         # Keep a - (b + c) and a + (b + c) distinct so that parsing restores the same tree.
         need = _PRODUCT if isinstance(expr.right, Binary) else need
         return f"{left} {expr.op} {_wrap(right, right_level, need)}", _SUM
-    left = _wrap(left, left_level, _PRODUCT)
-    return f"{left}{expr.op}{_wrap(right, right_level, _POWER)}", _PRODUCT
+    # A leading sign needs no brackets here, but does if this product is then an operand.
+    signed = isinstance(expr.left, Const) or (
+        isinstance(expr.left, Binary) and expr.left.op in "*/"
+    )
+    left = left if signed else _wrap(left, left_level, _PRODUCT)
+    level = _SUM if left.startswith("-") else _PRODUCT
+    return f"{left}{expr.op}{_wrap(right, right_level, _POWER)}", level
 
 
 def _wrap(text: str, level: int, need: int) -> str:
