@@ -13,8 +13,8 @@ This file is the working plan. `Lexis.md` holds the original requirements. Where
 | 2 | Expression trees and safe evaluator | Done |
 | 3 | Symbolic regression and Pareto front | Done |
 | 4 | Units and physics constraints | Done |
-| 5 | Sparse regression and ODE discovery | Not started |
-| 6 | Statistical validation and reports | Not started |
+| 5 | Sparse regression and ODE discovery | Done |
+| 6 | Statistical validation and reports | Done |
 | 7 | Local workbench (web UI) | Not started |
 | 8 | Benchmarks and real-data case studies | Not started |
 | 9 | Landing page, README, release | Not started |
@@ -229,29 +229,29 @@ positive = ["period"]
 
 ### Phase 5: Sparse regression and ODEs
 
-- [ ] Term library: polynomials, trigonometric terms, custom terms
-- [ ] Sequential thresholded least squares with ridge option
-- [ ] Threshold chosen on validation data
-- [ ] Three derivative estimators, with a noise-sensitivity comparison
-- [ ] Coupled ODE discovery
-- [ ] Trajectory simulation with divergence detection
-- [ ] User-supplied invariants (such as energy) checked for drift
-- [ ] Sparse and symbolic candidates ranked in one table
-- [ ] `lexis ode`
+- [x] Term library: polynomials, trigonometric terms, custom terms
+- [x] Sequential thresholded least squares with ridge option
+- [x] Threshold chosen on validation data
+- [x] Three derivative estimators, with a noise-sensitivity comparison
+- [x] Coupled ODE discovery
+- [x] Trajectory simulation with divergence detection
+- [x] User-supplied invariants (such as energy) checked for drift
+- [x] Sparse and symbolic candidates ranked in one table
+- [x] `lexis ode`
 
 **Exit test:** recovers the correct terms for a damped oscillator, Lotka-Volterra, and Lorenz from clean data. Lorenz is judged on terms and short-horizon error, because long trajectories diverge by nature.
 
 ### Phase 6: Validation and reports
 
-- [ ] Metrics on held-out data: RMSE, MAE, R², normalised error
-- [ ] Baselines: mean, linear, and polynomial
-- [ ] Cross-validation
-- [ ] Bootstrap intervals for constants and selection frequency for sparse terms
-- [ ] Residual checks for trend, autocorrelation, and changing variance
-- [ ] Shuffled-target null test
-- [ ] Verdict rules, written down and tested
-- [ ] Run folders and `lexis runs`, `show`, `rerun`
-- [ ] Single-file HTML report with equation, plots, assumptions, and limitations
+- [x] Metrics on held-out data: RMSE, MAE, R², normalised error
+- [x] Baselines: mean, linear, and polynomial
+- [x] Cross-validation
+- [x] Bootstrap intervals for constants and selection frequency for sparse terms
+- [x] Residual checks for trend, autocorrelation, and changing variance
+- [x] Shuffled-target null test
+- [x] Verdict rules, written down and tested
+- [x] Run folders and `lexis runs`, `show`, `rerun`
+- [x] Single-file HTML report with equation, plots, assumptions, and limitations
 
 **Exit test:** the pipeline runs from CSV to report, and pure-noise datasets are almost never labelled *supported* (measured rate published in the benchmarks).
 
