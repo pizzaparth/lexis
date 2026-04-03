@@ -92,7 +92,7 @@ def _product(expr: Expr) -> tuple[float, Factors]:
     canonical = simplify(expr)
     if isinstance(canonical, Const):
         return canonical.value, {}
-    if canonical != expr and not (isinstance(canonical, Binary) and canonical.op in "+-"):
+    if isinstance(canonical, Pow) or (isinstance(canonical, Binary) and canonical.op in "*/"):
         return _product(canonical)
     return 1.0, {canonical: _ONE}
 
