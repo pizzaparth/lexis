@@ -60,7 +60,7 @@ def test_known_constants_become_inputs():
     assert (data.x["k"] == 2).all()
 
 
-def test_one_standard_error_rule():
+def test_simplest_adequate_candidate_is_chosen():
     rng = np.random.default_rng(0)
     base = rng.uniform(0.9, 1.1, 50)
     errors = [base * 5, base, base - rng.normal(0.001, 0.05, 50)]

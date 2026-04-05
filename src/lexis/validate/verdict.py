@@ -129,7 +129,7 @@ def check_static(
         )  # fmt: skip
     checks.append(
         Check("Best trade-off", trade_off is None, False,
-              trade_off or "the simplest candidate within one standard error of the best")
+              trade_off or "the simplest candidate within two standard errors of the best")
     )  # fmt: skip
     if null is not None:
         hits, runs = null

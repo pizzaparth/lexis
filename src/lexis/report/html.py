@@ -125,8 +125,8 @@ def _static(r: dict[str, Any]) -> str:
         out.append("</div>")
     out.append(
         "<h2>All candidates</h2><p>Lexis keeps the most accurate equation at each level of "
-        "complexity. It picks the simplest one whose validation error is within one standard "
-        "error of the best.</p>"
+        "complexity. It picks the simplest one whose validation error is within two standard "
+        "errors of the best.</p>"
     )
     out.append(plots.front(r["candidates"]))
     out.append(

@@ -14,6 +14,9 @@ from lexis.search.fitting import refit
 
 # Errors this small, relative to the target's variance, are treated as exact.
 EXACT = 1e-14
+# One standard error is common, but it let spurious terms through on noisy data: many candidates
+# compete to be the best, so the best one is partly lucky.
+_STANDARD_ERRORS = 2.0
 
 
 @dataclass(frozen=True)
@@ -33,10 +36,13 @@ class Metrics:
         return cls(mse**0.5, float(np.abs(residual).mean()), r2, mse**0.5 / (spread or 1.0))
 
 
-def squared_errors(expr: Expr, x: Columns, y: Array) -> Array:
-    """Per-row squared error. Rows are infinite if the expression is invalid."""
+def squared_errors(expr: Expr, x: Columns, y: Array, weights: Array | None = None) -> Array:
+    """Per-row weighted squared error. Rows are infinite if the expression is invalid."""
     values = Program(expr).values(x)
-    return np.full(len(y), np.inf) if values is None else np.square(y - values)
+    if values is None:
+        return np.full(len(y), np.inf)
+    errors = np.square(y - values)
+    return errors if weights is None else errors * weights
 
 
 def cross_validated_errors(
@@ -50,7 +56,10 @@ def cross_validated_errors(
             None if weights is None else weights[train], steps=20,
         )  # fmt: skip
         if fitted is not None:
-            out[held] = squared_errors(fitted, {n: v[held] for n, v in x.items()}, y[held])
+            out[held] = squared_errors(
+                fitted, {n: v[held] for n, v in x.items()}, y[held],
+                None if weights is None else weights[held],
+            )  # fmt: skip
     return out
 
 
@@ -61,7 +70,7 @@ def choose(
     exact: float = EXACT,
     tolerance: float = 0.0,
 ) -> int:
-    """One-standard-error rule: the simplest candidate that is not clearly worse than the best.
+    """Two-standard-error rule: the simplest candidate that is not clearly worse than the best.
 
     Two candidates are compared row by row, so shared noise cancels out.
     Relative errors below `exact` count as zero. `tolerance` allows a further relative loss.
@@ -72,7 +81,9 @@ def choose(
         if not np.isfinite(means[i]):
             continue
         gap = errors[i] - errors[best]
-        slack = float(np.std(gap, ddof=1)) / len(gap) ** 0.5 if len(gap) > 1 else 0.0
+        slack = (
+            _STANDARD_ERRORS * float(np.std(gap, ddof=1)) / len(gap) ** 0.5 if len(gap) > 1 else 0.0
+        )
         slack = max(slack, tolerance * means[best])
         if means[i] <= exact * variance or float(np.mean(gap)) <= slack:
             return i

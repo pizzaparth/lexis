@@ -38,6 +38,8 @@ def fit_constants(
     damping = 1e-3
     eye = np.arange(len(theta))
     for _ in range(steps):
+        if np.abs(jac).max() > 1e100:  # squaring this would overflow
+            break
         weighted = jac if weights is None else jac * weights[:, None]
         gradient = weighted.T @ residual
         normal = weighted.T @ jac

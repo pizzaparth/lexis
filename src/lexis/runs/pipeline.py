@@ -34,7 +34,7 @@ from lexis.validate import (
     decide,
     inspect_residuals,
 )
-from lexis.validate.metrics import squared_errors
+from lexis.validate.metrics import EXACT, squared_errors
 
 Event = dict[str, Any]
 Listener = Callable[[Event], None]
@@ -84,6 +84,7 @@ def load_data(experiment: Experiment) -> Dataset:
         c.target,
         list(c.inputs) if c.inputs is not None else None,
         uncertainty=c.uncertainty,
+        relative_uncertainty=c.relative_uncertainty,
         role=c.split_column,
         units=experiment.units,
         provenance=Provenance(c.source, c.licence, c.description),
@@ -160,8 +161,11 @@ def discover(data: Dataset, experiment: Experiment, listen: Listener | None = No
                 cross_validated_errors(member.expr, train.x, train.y, weights, k, experiment.seed)
             )
         else:
-            errors.append(squared_errors(member.expr, held.x, held.y))
-    pick = choose(errors, [m.expr.complexity for _, m in pool], variance)
+            errors.append(squared_errors(member.expr, held.x, held.y, held.weights))
+    # An error within the stated measurement uncertainty cannot be told apart from a perfect fit.
+    judged = train if split.cross_validate else held
+    floor = max(EXACT, judged.noise_variance / scaling.factors[data.target] ** 2 / variance)
+    pick = choose(errors, [m.expr.complexity for _, m in pool], variance, floor)
 
     null = None
     if experiment.validate.null_runs and "symbolic" in experiment.methods:

@@ -28,6 +28,7 @@ class DataConfig:
     target: str = ""
     inputs: tuple[str, ...] | None = None
     uncertainty: str | None = None
+    relative_uncertainty: float | None = None
     split: SplitKind = "random"
     split_column: str | None = None
     test_fraction: float = 0.2

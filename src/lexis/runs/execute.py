@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from collections.abc import Callable
 from dataclasses import replace
 from typing import Any
@@ -17,6 +18,7 @@ def execute(experiment: Experiment, listen: Listener | None = None, run: Run | N
     """Run `experiment` inside a run folder and return the folder."""
     run = run or Run.create(experiment)
     experiment = run.experiment
+    (run.folder / "pid").write_text(str(os.getpid()))
 
     def emit(event: dict[str, Any]) -> None:
         run.log(event)

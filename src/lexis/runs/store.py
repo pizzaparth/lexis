@@ -94,7 +94,19 @@ class Run:
             return "done"
         if (self.folder / "error.json").exists():
             return str(self.read("error.json").get("status", "failed"))
-        return "running"
+        return "running" if self._alive() else "interrupted"
+
+    def _alive(self) -> bool:
+        path = self.folder / "pid"
+        if not path.exists():
+            return True  # created a moment ago and not started yet
+        try:
+            os.kill(int(path.read_text()), 0)
+        except ProcessLookupError:
+            return False
+        except (PermissionError, ValueError):
+            return True
+        return True
 
     def write(self, name: str, content: Any) -> None:
         temporary = self.folder / f".{name}.tmp"

@@ -317,8 +317,8 @@ def discover_ode(
     notes = []
     if horizon < span:
         notes.append(
-            "The predicted path leaves the data before the end of the held-out window. For a "
-            "chaotic system this is expected even with the right equations."
+            "The predicted path leaves the data before the end of the held-out window. This is "
+            "expected for a chaotic system. Otherwise it means the equations are incomplete."
         )
     return OdeResult(
         series, cut, equations, fitted, predicted, horizon, horizon / span, alternatives,

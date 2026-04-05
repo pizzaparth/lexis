@@ -90,6 +90,11 @@ class Dataset:
         w = 1.0 / self.sigma**2
         return np.asarray(w / w.mean())
 
+    @property
+    def noise_variance(self) -> float:
+        """Weighted squared error expected from measurement noise alone, or 0 if unknown."""
+        return 0.0 if self.sigma is None else float(1.0 / np.mean(1.0 / self.sigma**2))
+
     def take(self, index: NDArray[np.intp]) -> Dataset:
         """Select rows."""
         return replace(
@@ -149,6 +154,7 @@ def load_table(
     inputs: list[str] | None = None,
     *,
     uncertainty: str | None = None,
+    relative_uncertainty: float | None = None,
     role: str | None = None,
     units: dict[str, str] | None = None,
     descriptions: dict[str, str] | None = None,
@@ -158,7 +164,8 @@ def load_table(
 ) -> Dataset:
     """Load, check, and clean a table.
 
-    `uncertainty` names a column of standard deviations for the target. `role` names a column
+    `uncertainty` names a column of standard deviations for the target. `relative_uncertainty`
+    gives them as a fraction of the target, such as 0.01 for 1%. `role` names a column
     holding `train`, `validation`, or `test`, for hand-made splits.
     """
     frame, header_units = read_frame(path)
@@ -214,6 +221,11 @@ def load_table(
         sigma = frame[uncertainty].to_numpy(dtype=float)
         if (sigma <= 0).any():
             raise DataError(f"uncertainties in {uncertainty!r} must be positive")
+    elif relative_uncertainty is not None:
+        size = np.abs(frame[target].to_numpy(dtype=float))
+        if relative_uncertainty <= 0 or (size == 0).any():
+            raise DataError("a relative uncertainty must be positive and needs a non-zero target")
+        sigma = relative_uncertainty * size
     return Dataset(
         columns={c: frame[c].to_numpy(dtype=float).copy() for c in [*inputs, target]},
         inputs=tuple(inputs),
