@@ -1,0 +1,21 @@
+# Train on the six planets Kepler knew, then predict bodies found later.
+name = "Kepler 1618"
+unit_mode = "infer"
+seed = 1
+
+[data]
+path = "kepler_1618.csv"
+target = "period"
+inputs = ["distance"]
+split = "manual"
+split_column = "role"
+# Not from the original tables: an assumed error of 1%, about the size of the rounding in the
+# distances. It gives every planet equal say, although periods differ by a factor of 100.
+relative_uncertainty = 0.01
+source = "Kepler's 1618 values, NASA planetary fact sheet, and JPL Small-Body Database; see file header"
+licence = "Facts and public-domain data"
+
+[search]
+operators = ["+", "-", "*", "/", "pow", "sqrt", "log", "exp"]
+max_complexity = 14
+time_limit_s = 8

@@ -1,0 +1,17 @@
+# A classic predator-prey record with 21 yearly values. The point of this example is what the
+# checks say when data is short and noisy.
+name = "Lynx and hare"
+kind = "ode"
+methods = ["sparse"]
+
+[data]
+path = "lynx_hare.csv"
+source = "Hudson's Bay Company records, compiled by Howard (2009); see file header"
+licence = "Historical facts"
+
+[sparse]
+degree = 1
+terms = ["hare*lynx"]
+
+[ode]
+time = "year"

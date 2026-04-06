@@ -1,0 +1,20 @@
+# Training rows: the values Kepler had in 1618, as listed in Wikipedia, "Kepler's laws of planetary
+# motion". Test rows: bodies unknown to Kepler. Uranus and Neptune use modern values from the same
+# article, after the NASA planetary fact sheet. The others come from the JPL Small-Body Database
+# (solution read in December 2026). JPL derives the periods of small bodies from fitted orbits, so
+# those rows check the formula but are not independent measurements of the period.
+body,distance [AU],period [day],role
+Mercury,0.389,87.77,train
+Venus,0.724,224.70,train
+Earth,1,365.25,train
+Mars,1.524,686.95,train
+Jupiter,5.20,4332.62,train
+Saturn,9.510,10759.2,train
+Uranus,19.1913,30687.153,test
+Neptune,30.0690,60190.03,test
+Vesta,2.36137,1325.389,test
+Ceres,2.76555,1679.853,test
+Halley,17.92864,27728.05,test
+Pluto,39.58863,90981.72,test
+Makemake,45.57093,112364.8,test
+Eris,67.93395,204516.7,test
