@@ -219,6 +219,21 @@ def synth(
 
 
 @app.command()
+def examples(
+    folder: Annotated[Path, typer.Argument(help="Folder to create.")] = Path("examples"),
+) -> None:
+    """Copy the example datasets and experiments into a folder."""
+    from importlib.resources import files
+
+    folder.mkdir(parents=True, exist_ok=True)
+    for item in sorted(files("lexis.examples").iterdir(), key=lambda f: f.name):
+        if item.name.endswith((".csv", ".toml")):
+            (folder / item.name).write_text(item.read_text())
+            console.print(f"Wrote {folder / item.name}")
+    console.print(f"Next: lexis discover {folder}/kepler_1618.toml")
+
+
+@app.command()
 def runs() -> None:
     """List past runs, newest first."""
     from lexis.runs.store import list_runs
@@ -295,6 +310,17 @@ def rerun(run: Annotated[str, typer.Argument(help="Run id, prefix, or `last`.")]
         raise typer.Exit(0 if same else 1)
 
 
+@app.command()
+def ui(
+    port: Annotated[int, typer.Option(help="Port to listen on.")] = 8420,
+    browser: Annotated[bool, typer.Option(help="Open a browser window.")] = True,
+) -> None:
+    """Start the local workbench."""
+    from lexis.server.app import serve
+
+    serve(port, browser)
+
+
 @app.command(hidden=True)
 def execute(run: str) -> None:
     """Execute a run folder created by the workbench."""
@@ -354,7 +380,7 @@ def _print_result(run: Run, result: dict[str, Any]) -> None:
     verdict, text = _headline(result)
     console.print()
     for line in text.split("; "):
-        console.print(f"  [bold]{line}[/bold]")
+        console.print(f"  [bold]{line}[/bold]", soft_wrap=True)
     console.print()
     console.print(f"Verdict: {_coloured(verdict)}")
     checks = (

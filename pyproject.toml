@@ -45,7 +45,7 @@ Repository = "https://github.com/pizzaparth/lexis"
 packages = ["src/lexis"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "tests", "examples", "benchmarks/*.py", "README.md", "LICENSE"]
+include = ["src", "tests", "benchmarks/*.py", "README.md", "LICENSE"]
 
 [tool.ruff]
 line-length = 100
