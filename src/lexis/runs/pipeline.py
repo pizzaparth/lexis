@@ -196,6 +196,7 @@ def discover(data: Dataset, experiment: Experiment, listen: Listener | None = No
             baseline=baseline,
             intervals=intervals,
             findings=findings,
+            residual_rows=len(seen),
             unit_problem=units.explain(expr),
             units_used=experiment.unit_mode != "off",
             violations=checker.violations(expr) if checker.active else [],

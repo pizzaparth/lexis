@@ -10,6 +10,7 @@ from scipy import stats
 from lexis.expr.evaluate import Array, Columns
 
 _LEVEL = 0.01
+MIN_ROWS = 12
 
 
 @dataclass(frozen=True)
@@ -26,7 +27,7 @@ def inspect_residuals(residual: Array, predicted: Array, x: Columns) -> list[Res
     1% divided by the number of tests.
     """
     n = len(residual)
-    if n < 12 or np.ptp(residual) == 0:
+    if n < MIN_ROWS or np.ptp(residual) == 0:
         return []
     against = {"the prediction": predicted, **x}
     level = _LEVEL / (2 * len(against) + 1)

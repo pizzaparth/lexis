@@ -14,7 +14,7 @@ import numpy as np
 
 from lexis.expr.evaluate import Array
 from lexis.validate.metrics import EXACT, Metrics
-from lexis.validate.residuals import ResidualFinding
+from lexis.validate.residuals import MIN_ROWS, ResidualFinding
 from lexis.validate.uncertainty import Interval
 
 Verdict = Literal["supported", "tentative", "unsupported"]
@@ -58,6 +58,7 @@ def check_static(
     baseline: dict[str, Metrics],
     intervals: Sequence[Interval],
     findings: Sequence[ResidualFinding],
+    residual_rows: int,
     unit_problem: str | None,
     units_used: bool,
     violations: Sequence[str],
@@ -122,6 +123,10 @@ def check_static(
         )
     if test.nrmse**2 <= EXACT:
         checks.append(Check("Clean residuals", True, False, "residuals are at rounding level"))
+    elif residual_rows < MIN_ROWS:
+        checks.append(
+            Check("Clean residuals", None, False, f"needs at least {MIN_ROWS} rows")
+        )  # fmt: skip
     else:
         checks.append(
             Check("Clean residuals", not findings, False,

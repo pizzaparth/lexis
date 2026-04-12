@@ -17,6 +17,8 @@ EXACT = 1e-14
 # One standard error is common, but it let spurious terms through on noisy data: many candidates
 # compete to be the best, so the best one is partly lucky.
 _STANDARD_ERRORS = 2.0
+# With few rows the standard error is itself unreliable, so a large loss is never accepted.
+_MAX_RATIO = 2.0
 
 
 @dataclass(frozen=True)
@@ -85,7 +87,9 @@ def choose(
             _STANDARD_ERRORS * float(np.std(gap, ddof=1)) / len(gap) ** 0.5 if len(gap) > 1 else 0.0
         )
         slack = max(slack, tolerance * means[best])
-        if means[i] <= exact * variance or float(np.mean(gap)) <= slack:
+        if means[i] <= exact * variance or float(np.mean(gap)) <= min(
+            slack, (_MAX_RATIO - 1) * means[best]
+        ):
             return i
     return best
 

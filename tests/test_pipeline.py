@@ -65,6 +65,8 @@ def test_simplest_adequate_candidate_is_chosen():
     base = rng.uniform(0.9, 1.1, 50)
     errors = [base * 5, base, base - rng.normal(0.001, 0.05, 50)]
     assert choose(errors, [1, 3, 9], 1.0) == 1
+    few = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 9.0])  # one bad row out of six is still a bad fit
+    assert choose([few, np.full(6, 1e-3)], [1, 5], 1.0) == 1
     assert choose([np.full(5, 1e-20), np.zeros(5)], [3, 5], 1.0) == 0
 
 
