@@ -12,8 +12,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 INK, MUTED, GRID = "#1b2430", "#66717f", "#dfe4ea"
-BLUE, ORANGE, GREEN = "#2457d6", "#d9571b", "#1c8a5f"
-ROLE_COLOURS = {"train": BLUE, "validation": GREEN, "test": ORANGE}
+BLUE, SKY, SUN = "#1b4b9b", "#7ba3d8", "#eda200"
+# As in the workbench, yellow marks data that the search never saw.
+ROLE_COLOURS = {"train": BLUE, "validation": SKY, "test": SUN}
 
 _STYLE: Any = {
     "font.size": 9,
@@ -55,7 +56,7 @@ def front(candidates: list[dict[str, Any]]) -> str:
         axes.plot(xs, ys, color=MUTED, lw=1, zorder=1)
         for c, x, y in zip(candidates, xs, ys, strict=True):
             axes.scatter(x, y, s=70 if c["chosen"] else 26, zorder=2,
-                         color=ORANGE if c["chosen"] else BLUE)  # fmt: skip
+                         color=BLUE if c["chosen"] else SKY)  # fmt: skip
         axes.set(yscale="log", xlabel="Complexity", ylabel="Validation error")
         return _svg(figure, "Error against complexity for each candidate")
 
@@ -102,7 +103,7 @@ def paths(result: dict[str, Any]) -> str:
             row.plot(seen["t"], seen["states"][state], ".", ms=2.5, color=MUTED, label="observed")
             for key, colour, label in (
                 ("fitted", BLUE, "simulated, training part"),
-                ("predicted", ORANGE, "simulated, held-out part"),
+                ("predicted", SUN, "simulated, held-out part"),
             ):
                 row.plot(result[key]["t"], result[key]["states"][state], color=colour, lw=1.3,
                          label=label)  # fmt: skip
@@ -120,7 +121,7 @@ def phase(result: dict[str, Any]) -> str:
         figure, axes = plt.subplots(figsize=(4.6, 3.6))
         seen = result["observed"]["states"]
         axes.plot(seen[a], seen[b], ".", ms=2.5, color=MUTED, label="observed")
-        for key, colour in (("fitted", BLUE), ("predicted", ORANGE)):
+        for key, colour in (("fitted", BLUE), ("predicted", SUN)):
             states = result[key]["states"]
             axes.plot(states[a], states[b], color=colour, lw=1.1, label=key)
         axes.set(xlabel=a, ylabel=b)
