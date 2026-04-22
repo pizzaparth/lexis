@@ -76,7 +76,7 @@ def create_app() -> FastAPI:
             {
                 "name": "kepler_1618",
                 "title": "Kepler's planets, 1618",
-                "about": "Six real planets for training. Bodies found later for testing.",
+                "about": "Six real planets for training. Orbits measured later for testing.",
                 "group": "Real data",
             },
             {

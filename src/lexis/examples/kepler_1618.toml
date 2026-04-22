@@ -1,4 +1,4 @@
-# Train on the six planets Kepler knew, then predict bodies found later.
+# Train on the six planets Kepler knew, then predict orbits measured later.
 name = "Kepler 1618"
 unit_mode = "infer"
 seed = 1

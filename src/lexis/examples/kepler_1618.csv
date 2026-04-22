@@ -1,5 +1,5 @@
 # Training rows: the values Kepler had in 1618, as listed in Wikipedia, "Kepler's laws of planetary
-# motion". Test rows: bodies unknown to Kepler. Uranus and Neptune use modern values from the same
+# motion". Test rows: orbits unknown to Kepler. Uranus and Neptune use modern values from the same
 # article, after the NASA planetary fact sheet. The others come from the JPL Small-Body Database
 # (solution read in December 2026). JPL derives the periods of small bodies from fitted orbits, so
 # those rows check the formula but are not independent measurements of the period.
