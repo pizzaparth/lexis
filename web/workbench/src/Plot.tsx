@@ -8,7 +8,7 @@ export interface Frame {
   height: number
 }
 
-const M = { top: 12, right: 14, bottom: 40, left: 58 }
+const M = { top: 30, right: 14, bottom: 46, left: 56 }
 const SUPERSCRIPT = '⁰¹²³⁴⁵⁶⁷⁸⁹'
 
 export const compact = (v: number) => {
@@ -39,11 +39,14 @@ export function Plot(props: {
   yDomain: [number, number]
   logY?: boolean
   height?: number
+  /** Points that show their values when the pointer is near. */
+  readout?: { x: number[]; y: number[] }
   children: (frame: Frame) => ReactNode
 }) {
-  const { label, xLabel, yLabel, logY = false, height = 300, children } = props
+  const { label, xLabel, yLabel, logY = false, height = 320, readout, children } = props
   const box = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(520)
+  const [near, setNear] = useState<number | null>(null)
   useEffect(() => {
     const element = box.current
     if (!element) return
@@ -67,7 +70,31 @@ export function Plot(props: {
   }
   return (
     <div ref={box} className="plot">
-      <svg width={width} height={height} role="img" aria-label={label}>
+      <svg
+        width={width}
+        height={height}
+        role="img"
+        aria-label={label}
+        onPointerLeave={() => setNear(null)}
+        onPointerMove={(e) => {
+          if (!readout) return
+          const area = e.currentTarget.getBoundingClientRect()
+          const [px, py] = [e.clientX - area.left, e.clientY - area.top]
+          let best = 30
+          let found: number | null = null
+          readout.x.forEach((v, i) => {
+            const gap = Math.hypot(x(v) - px, y(readout.y[i] ?? 0) - py)
+            if (gap < best) [best, found] = [gap, i]
+          })
+          setNear(found)
+        }}
+      >
+        <defs>
+          <linearGradient id="under" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" className="under-top" />
+            <stop offset="1" className="under-end" />
+          </linearGradient>
+        </defs>
         {yTicks.map((t) => (
           <g key={t}>
             <line className="grid" x1={M.left} x2={width - M.right} y1={y(t)} y2={y(t)} />
@@ -84,11 +111,24 @@ export function Plot(props: {
         <text className="axis" x={width - M.right} y={height - 5} textAnchor="end">
           {xLabel}
         </text>
-        <text className="axis" transform={`translate(12 ${M.top}) rotate(-90)`} textAnchor="end">
+        <text className="axis" x={0} y={13}>
           {yLabel}
         </text>
         {children({ x: (v) => x(v), y: (v) => y(v), width, height })}
+        {readout && near !== null && (
+          <circle className="halo" cx={x(readout.x[near] ?? 0)} cy={y(readout.y[near] ?? 0)} r="10" />
+        )}
       </svg>
+      {readout && near !== null && (
+        <div
+          className="tip"
+          style={{ left: Math.min(width - 90, Math.max(90, x(readout.x[near] ?? 0))), top: y(readout.y[near] ?? 0) }}
+        >
+          {xLabel} {compact(readout.x[near] ?? 0)}
+          <br />
+          {yLabel} {compact(readout.y[near] ?? 0)}
+        </div>
+      )}
     </div>
   )
 }

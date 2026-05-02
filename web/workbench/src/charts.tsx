@@ -40,7 +40,7 @@ export function Front(props: {
       xLabel="Complexity"
       yLabel="Error"
       logY
-      height={260}
+      height={300}
       xDomain={extent(points.map((p) => p.complexity))}
       yDomain={extent(errors)}
     >
@@ -65,7 +65,7 @@ export function Front(props: {
               }}
             >
               <circle className="hit" r="14" />
-              <circle r={i === selected ? 7 : 4.5} />
+              <circle r={i === selected ? 10 : 6} />
             </g>
           ))}
         </>
@@ -89,6 +89,7 @@ export function Fit(props: {
   const order = only ? xs.map((_, i) => i).sort((a, b) => (xs[a] ?? 0) - (xs[b] ?? 0)) : []
   return (
     <Plot
+      readout={{ x: xs, y: ys }}
       label={residual ? 'Residuals' : 'Measured and predicted values'}
       xLabel={only ?? (residual ? `Predicted ${target}` : `Measured ${target}`)}
       yLabel={residual ? 'Residual' : only ? target : `Predicted ${target}`}
@@ -100,13 +101,19 @@ export function Fit(props: {
           {residual && <path className="reference" d={line(extent(xs), [0, 0], f)} />}
           {!residual && !only && <path className="reference" d={line(extent(points.y), extent(points.y), f)} />}
           {!residual && only && (
+            <>
+            <path
+              className="under"
+              d={`${line(order.map((i) => xs[i] ?? 0), order.map((i) => predicted[i] ?? 0), f)}L${f.x(xs[order.at(-1) ?? 0] ?? 0)} ${f.height - 46}L${f.x(xs[order[0] ?? 0] ?? 0)} ${f.height - 46}Z`}
+            />
             <path
               className="curve"
               d={line(order.map((i) => xs[i] ?? 0), order.map((i) => predicted[i] ?? 0), f)}
             />
+            </>
           )}
           {xs.map((v, i) => (
-            <circle key={i} className={`dot ${points.role[i]}`} cx={f.x(v)} cy={f.y(ys[i] ?? 0)} r="3.4" />
+            <circle key={i} className={`dot ${points.role[i]}`} cx={f.x(v)} cy={f.y(ys[i] ?? 0)} r={xs.length > 80 ? 4 : 5.5} />
           ))}
         </>
       )}
@@ -128,7 +135,7 @@ export function States({ result }: { result: OdeResult }) {
             label={`${state} over time`}
             xLabel={result.time}
             yLabel={state}
-            height={result.states.length > 2 ? 170 : 220}
+            height={result.states.length > 2 ? 190 : 250}
             xDomain={extent(result.observed.t)}
             yDomain={[low, high]}
           >
@@ -137,15 +144,16 @@ export function States({ result }: { result: OdeResult }) {
                 <rect
                   className="held-area"
                   x={f.x(result.split_time)}
-                  y={0}
+                  y={30}
+                  rx="12"
                   width={Math.max(0, f.width - 14 - f.x(result.split_time))}
-                  height={f.height - 40}
+                  height={f.height - 76}
                 />
                 {seen.map((v, i) => (
                   <circle key={i} className="dot observed" cx={f.x(result.observed.t[i] ?? 0)} cy={f.y(v)} r="1.7" />
                 ))}
-                <path className="curve" d={line(result.fitted.t, near(result.fitted.states[state] ?? []), f)} />
-                <path className="curve held" d={line(result.predicted.t, near(result.predicted.states[state] ?? []), f)} />
+                <path className={`curve ${seen.length > 200 ? 'fine' : ''}`} d={line(result.fitted.t, near(result.fitted.states[state] ?? []), f)} />
+                <path className={`curve held ${seen.length > 200 ? 'fine' : ''}`} d={line(result.predicted.t, near(result.predicted.states[state] ?? []), f)} />
               </>
             )}
           </Plot>
@@ -172,9 +180,9 @@ export function Phase({ result }: { result: OdeResult }) {
           {(seen[first] ?? []).map((v, i) => (
             <circle key={i} className="dot observed" cx={f.x(v)} cy={f.y(seen[second]?.[i] ?? 0)} r="1.7" />
           ))}
-          <path className="curve" d={line(result.fitted.states[first] ?? [], result.fitted.states[second] ?? [], f)} />
+          <path className="curve fine" d={line(result.fitted.states[first] ?? [], result.fitted.states[second] ?? [], f)} />
           <path
-            className="curve held"
+            className="curve held fine"
             d={line(result.predicted.states[first] ?? [], result.predicted.states[second] ?? [], f)}
           />
         </>

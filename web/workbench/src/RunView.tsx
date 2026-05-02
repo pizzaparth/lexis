@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useState } from 'react'
 import { api, type Check, type FrontRow, type OdeResult, type Run, type RunEvent, type StaticResult, type Verdict } from './api'
 import { Fit, Front, Legend, Phase, ROLES, States } from './charts'
 import { compact } from './Plot'
-import { lhs, Tex } from './Tex'
+import { Seal } from './Seal'
+import { Equation, lhs, Tex } from './Tex'
 
 const MEANING: Record<Verdict, string> = {
   supported: 'Every check that could be run passed. It is still a candidate and not a proven law.',
@@ -95,6 +96,7 @@ function Live({ run, onEnd }: { run: Run; onEnd: () => void }) {
   const target = (run.config.data?.target as string) || ''
   const best = front.at(-1)
   const limit = run.config.search?.time_limit_s as number | null
+  const share = !limit || run.kind !== 'static' ? null : stage === 'Searching' ? Math.min(1, (progress?.elapsed ?? 0) / limit) : 1
   return (
     <section className="page">
       <header className="run-head">
@@ -110,46 +112,111 @@ function Live({ run, onEnd }: { run: Run; onEnd: () => void }) {
           {stopping ? 'Stopping' : 'Stop'}
         </button>
       </header>
-      <p className="lead" role="status">
-        {stage}
-        {progress && `, ${progress.evaluated.toLocaleString('en')} equations tried`}
-      </p>
-      {limit && run.kind === 'static' && (
-        <progress max={limit} value={stage === 'Searching' ? (progress?.elapsed ?? 0) : limit} aria-label="Search time used" />
-      )}
+      <div className="hero-card live">
+        <div className="live-top">
+          <Orbiting />
+          <p role="status">
+            <strong>{stage}</strong>
+            <span>
+              {progress ? `${progress.evaluated.toLocaleString('en')} equations tried so far` : 'Warming up the first equations'}
+            </span>
+          </p>
+        </div>
+        {best ? (
+          <Equation lines={[`${target ? `${lhs(target)} = ` : ''}${best.latex}`]} />
+        ) : (
+          <div className="equation ghost" aria-hidden="true"><i /><i /><i /></div>
+        )}
+        {share !== null && (
+          <div
+            className="track"
+            role="progressbar"
+            aria-label="Search time used"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(share * 100)}
+            style={{ '--share': share } as React.CSSProperties}
+          >
+            <i />
+          </div>
+        )}
+      </div>
       {best && (
-        <>
-          <div className="equation">
-            <Tex display tex={`${target ? `${lhs(target)} = ` : ''}${best.latex}`} />
+        <div className="pair">
+          <div className="card">
+            <h2>Accuracy bought by each extra piece</h2>
+            <Front points={front} selected={front.length - 1} />
           </div>
-          <div className="pair">
-            <div>
-              <h2>Error against complexity</h2>
-              <Front points={front} selected={front.length - 1} />
-            </div>
-            <div>
-              <h2>Best so far at each complexity</h2>
-              <ol className="front-list">
-                {front.map((row) => (
-                  <li key={row.complexity}>
-                    <Tex tex={row.latex} />
-                    <span>{row.error.toExponential(1)}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
+          <div className="card">
+            <h2>Best so far at each length</h2>
+            <Ladder rows={front.map((r) => ({ latex: r.latex, error: r.error, key: r.complexity }))} />
           </div>
-        </>
+        </div>
       )}
     </section>
   )
 }
 
-export function Verdicts({ verdict }: { verdict: Verdict }) {
+function Orbiting() {
   return (
-    <p className="verdict">
-      <strong className={verdict}>{verdict[0]?.toUpperCase() + verdict.slice(1)}.</strong> {MEANING[verdict]}
-    </p>
+    <svg className="orbiting" viewBox="0 0 64 64" aria-hidden="true">
+      <circle className="path" cx="32" cy="32" r="27" />
+      <circle className="path" cx="32" cy="32" r="16" />
+      <circle className="coral" cx="32" cy="32" r="8" />
+      <g className="fast"><circle className="cobalt" cx="48" cy="32" r="4.5" /></g>
+      <g className="slow"><circle className="sun" cx="32" cy="5" r="5" /></g>
+    </svg>
+  )
+}
+
+/** Candidates from shortest to longest, with a bar for how much error is left. */
+function Ladder(props: {
+  rows: { latex: string; error: number | null; key: number; note?: string }[]
+  selected?: number
+  onSelect?: (index: number) => void
+}) {
+  const { rows, selected, onSelect } = props
+  const logs = rows.map((r) => Math.log10(Math.max(r.error ?? 1, 1e-32)))
+  const [low, high] = [Math.min(...logs), Math.max(...logs)]
+  return (
+    <ol className="ladder">
+      {rows.map((r, i) => {
+        const inside = (
+          <>
+            <Tex tex={r.latex} />
+            <span className="ladder-end">
+              <span className="bar" style={{ '--left': high > low ? 0.06 + (0.94 * ((logs[i] ?? low) - low)) / (high - low) : 1 } as React.CSSProperties} />
+              <span className="ladder-error">{r.error?.toExponential(1) ?? 'none'}</span>
+            </span>
+          </>
+        )
+        return (
+          <li key={r.key}>
+            {onSelect ? (
+              <button type="button" aria-pressed={i === selected} title={r.note} onClick={() => onSelect(i)}>
+                {inside}
+              </button>
+            ) : (
+              <div>{inside}</div>
+            )}
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+/** The equation, its verdict, and what can be done with it. */
+export function Verdicts({ verdict, lines, children }: { verdict: Verdict; lines: string[]; children?: ReactNode }) {
+  return (
+    <div className={`hero-card ${verdict}`}>
+      <Seal verdict={verdict} />
+      <Equation lines={lines} className={lines.length > 1 ? 'system' : ''} />
+      <p className="verdict">
+        <strong>{verdict[0]?.toUpperCase() + verdict.slice(1)}.</strong> {MEANING[verdict]}
+      </p>
+      {children}
+    </div>
   )
 }
 
@@ -181,10 +248,21 @@ function Static({ result }: { result: StaticResult }) {
   const roles = ROLES.map(([r]) => r).filter((r) => result.points.role.includes(r))
   return (
     <>
-      <div className="equation">
-        <Tex display tex={`${lhs(result.target)} = ${candidate.latex}`} />
-      </div>
-      <Verdicts verdict={candidate.verdict} />
+      <Verdicts verdict={candidate.verdict} lines={[`${lhs(result.target)} = ${candidate.latex}`]}>
+        <dl className="numbers">
+          <div>
+            <dt>Held-out R²</dt>
+            <dd>{candidate.test?.r2 == null ? 'none' : candidate.test.r2 > 0.99995 && candidate.test.r2 < 1 ? '> 0.9999' : candidate.test.r2.toFixed(4)}</dd>
+          </div>
+          <div>
+            <dt>Length</dt>
+            <dd>{candidate.complexity} pieces</dd>
+          </div>
+          <div>
+            <dt>Equations tried</dt>
+            <dd>{result.search.evaluated.toLocaleString('en')}</dd>
+          </div>
+        </dl>
       <p className="actions">
         <Copy label="Copy as text" text={`${result.target} = ${candidate.text}`} />
         <Copy label="Copy as LaTeX" text={`${lhs(result.target)} = ${candidate.latex}`} />
@@ -194,8 +272,9 @@ function Static({ result }: { result: StaticResult }) {
           </button>
         )}
       </p>
+      </Verdicts>
       <div className="pair">
-        <div>
+        <div className="card">
           <div className="tabs" role="group" aria-label="Chart">
             <button type="button" aria-pressed={view === 'fit'} onClick={() => setView('fit')}>
               Fit
@@ -211,50 +290,36 @@ function Static({ result }: { result: StaticResult }) {
             <p className="hint">This equation is undefined for some rows, so it cannot be drawn.</p>
           )}
         </div>
-        <div>
-          <h2>Checks</h2>
+        <div className="card">
+          <h2>Checks it had to survive</h2>
           <Checks checks={candidate.checks} />
         </div>
       </div>
       <div className="pair">
-        <div>
-          <h2>Error against complexity</h2>
+        <div className="card">
+          <h2>Accuracy bought by each extra piece</h2>
           <Front
             points={result.candidates.map((c) => ({ complexity: c.complexity, error: c.validation_error ?? 1 }))}
             selected={index}
             onSelect={setIndex}
           />
         </div>
-        <div>
+        <div className="card">
           <h2>All candidates</h2>
-          <div className="scroll">
-            <table className="candidates">
-              <thead>
-                <tr>
-                  <th>Error</th>
-                  <th>Held-out R²</th>
-                  <th>Equation</th>
-                </tr>
-              </thead>
-              <tbody>
-                {result.candidates.map((c, i) => (
-                  <tr key={c.complexity} className={i === index ? 'on' : ''}>
-                    <td>{c.validation_error?.toExponential(1) ?? 'none'}</td>
-                    <td>{c.test?.r2 == null ? 'none' : c.test.r2.toFixed(4)}</td>
-                    <td>
-                      <button type="button" aria-pressed={i === index} onClick={() => setIndex(i)}>
-                        <Tex tex={c.latex} />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Ladder
+            rows={result.candidates.map((c) => ({
+              latex: c.latex,
+              error: c.validation_error,
+              key: c.complexity,
+              note: `Held-out R² ${c.test?.r2 == null ? 'not defined' : c.test.r2.toFixed(4)}, ${c.verdict}`,
+            }))}
+            selected={index}
+            onSelect={setIndex}
+          />
         </div>
       </div>
       {candidate.constants.length > 0 && (
-        <>
+        <div className="card">
           <h2>Fitted constants</h2>
           <div className="scroll">
             <table>
@@ -262,7 +327,7 @@ function Static({ result }: { result: StaticResult }) {
                 <tr>
                   <th>Value</th>
                   <th>95% interval</th>
-                  <th>Unit</th>
+                  <th>SI dimensions</th>
                 </tr>
               </thead>
               <tbody>
@@ -276,9 +341,9 @@ function Static({ result }: { result: StaticResult }) {
               </tbody>
             </table>
           </div>
-        </>
+        </div>
       )}
-      <p className="hint">
+      <p className="hint foot">
         {result.rows.train} training, {result.rows.validation} validation, and {result.rows.test} held-out rows.{' '}
         {result.search.evaluated.toLocaleString('en')} equations tried in {result.search.elapsed_s} seconds.{' '}
         {result.notes.join(' ')}
@@ -290,17 +355,13 @@ function Static({ result }: { result: StaticResult }) {
 function Ode({ result }: { result: OdeResult }) {
   return (
     <>
-      <div className="equation system">
-        {result.equations.map((e) => (
-          <Tex key={e.state} display tex={`${lhs(e.state, result.time)} = ${e.latex}`} />
-        ))}
-      </div>
-      <Verdicts verdict={result.verdict} />
+      <Verdicts verdict={result.verdict} lines={result.equations.map((e) => `${lhs(e.state, result.time)} = ${e.latex}`)}>
       <p className="actions">
         <Copy label="Copy as text" text={result.equations.map((e) => `d${e.state}/d${result.time} = ${e.short}`).join('\n')} />
       </p>
+      </Verdicts>
       <div className="pair">
-        <div>
+        <div className="card">
           <h2>Simulated from a starting state only</h2>
           <ul className="legend">
             <li><i className="dot observed" />Measured</li>
@@ -309,17 +370,20 @@ function Ode({ result }: { result: OdeResult }) {
           </ul>
           <States result={result} />
         </div>
-        <div>
-          <h2>Checks</h2>
-          <Checks checks={result.checks} />
+        <div className="stack">
           {result.states.length > 1 && (
-            <>
+            <div className="card">
               <h2>Phase portrait</h2>
               <Phase result={result} />
-            </>
+            </div>
           )}
+          <div className="card">
+            <h2>Checks it had to survive</h2>
+            <Checks checks={result.checks} />
+          </div>
         </div>
       </div>
+      <div className="card">
       <h2>Terms</h2>
       <div className="scroll">
         <table>
@@ -347,7 +411,8 @@ function Ode({ result }: { result: OdeResult }) {
           </tbody>
         </table>
       </div>
-      <p className="hint">{result.notes.join(' ')}</p>
+      </div>
+      <p className="hint foot">{result.notes.join(' ')}</p>
     </>
   )
 }

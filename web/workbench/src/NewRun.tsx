@@ -1,4 +1,5 @@
 import { type DragEvent, useEffect, useState } from 'react'
+import { Art } from './Art'
 import { api, type Experiment, type Sample, type Table } from './api'
 import { go } from './route'
 
@@ -42,11 +43,11 @@ export function NewRun() {
 
   if (table) return <Setup key={table.file} table={table} onBack={() => setTable(null)} />
   return (
-    <section className="page narrow">
-      <h1>Choose your data</h1>
+    <section className="page start">
+      <h1>What do you want to explain?</h1>
       <p className="lead">
-        Use a table with one column per quantity and one row per measurement. Your file stays on this
-        computer.
+        Bring a table with one column per quantity and one row per measurement. Lexis looks for a short equation
+        behind it. Your file stays on this computer.
       </p>
       {error && <p className="problem" role="alert">{error}</p>}
       <label
@@ -68,18 +69,28 @@ export function NewRun() {
             e.target.value = ''
           }}
         />
-        <strong>{busy ? 'Reading the file' : 'Choose a CSV file'}</strong>
-        <span>or drop it here. Headers such as “mass [kg]” set the units.</span>
+        <span className="drop-art" aria-hidden="true">
+          <svg viewBox="0 0 96 72">
+            <rect x="8" y="14" width="56" height="52" rx="12" className="sheet back" />
+            <rect x="22" y="6" width="56" height="58" rx="12" className="sheet" />
+            {[20, 32, 44].map((y, r) => [34, 50, 66].map((x, c) => (
+              <circle key={`${x} ${y}`} cx={x} cy={y} r="4.5" className={c === 2 ? 'sun' : r === 1 ? 'lilac' : 'coral'} />
+            )))}
+          </svg>
+        </span>
+        <strong>{busy ? 'Reading the file' : 'Drop a CSV file here'}</strong>
+        <span>or click to choose one. Headers such as “mass [kg]” set the units.</span>
       </label>
       {['Real data', 'Generated'].map((group) => (
         <div key={group}>
-          <h2>{group === 'Real data' ? 'Or try real data' : 'Or data made from a known law'}</h2>
-          <ul className="samples">
+          <h2>{group === 'Real data' ? 'Try it on real data' : 'Or see if it finds a law we already know'}</h2>
+          <ul className={`samples ${group === 'Real data' ? 'wide' : ''}`}>
             {samples
               .filter((s) => s.group === group)
               .map((s) => (
                 <li key={s.name}>
                   <button type="button" disabled={busy} onClick={() => void load(api.sample(s.name))}>
+                    <Art name={s.name} />
                     <strong>{s.title}</strong>
                     <span>{s.about}</span>
                   </button>
@@ -182,7 +193,7 @@ function Setup({ table, onBack }: { table: Table; onBack: () => void }) {
   return (
     <section className="page">
       <button type="button" className="quiet" onClick={onBack}>
-        Choose other data
+        Back to all data
       </button>
       <h1>{ode ? 'Find how it changes over time' : 'Say what to explain'}</h1>
       <fieldset className="switch">
@@ -195,7 +206,8 @@ function Setup({ table, onBack }: { table: Table; onBack: () => void }) {
         ))}
       </fieldset>
       <div className="setup">
-        <div className="scroll">
+        <div className="card">
+          <div className="scroll">
           <table className="columns">
             <thead>
               <tr>
@@ -240,6 +252,7 @@ function Setup({ table, onBack }: { table: Table; onBack: () => void }) {
               ))}
             </tbody>
           </table>
+          </div>
           <p className="hint">
             {table.rows} rows.{' '}
             {withUnits
@@ -250,7 +263,7 @@ function Setup({ table, onBack }: { table: Table; onBack: () => void }) {
           </p>
         </div>
         <form
-          className="options"
+          className="options card"
           onSubmit={(e) => {
             e.preventDefault()
             void start()
@@ -304,7 +317,7 @@ function Setup({ table, onBack }: { table: Table; onBack: () => void }) {
               <fieldset className="operators">
                 <legend>Allowed operations</legend>
                 {OPERATORS.map((o) => (
-                  <label key={o}>
+                  <label key={o} className={operators.includes(o) ? 'on' : ''}>
                     <input
                       type="checkbox"
                       checked={operators.includes(o)}

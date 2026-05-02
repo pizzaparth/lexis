@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { api, type Run, type RunBrief } from './api'
 import { Checks, Verdicts } from './RunView'
 import { go } from './route'
-import { lhs, Tex } from './Tex'
+import { lhs } from './Tex'
 
 /** Two finished runs next to each other. */
 export function Compare({ ids, runs }: { ids: (string | undefined)[]; runs: RunBrief[] }) {
@@ -67,12 +67,11 @@ function Side({ id }: { id: string }) {
   const settings = run.config.search as { operators?: string[] } | undefined
   return (
     <>
-      <div className="equation small">
-        {run.equations.map((e) => (
-          <Tex key={e.name} display tex={`${lhs(e.name, result.kind === 'ode' ? result.time : undefined)} = ${e.latex}`} />
-        ))}
-      </div>
-      {run.verdict && <Verdicts verdict={run.verdict} />}
+      <Verdicts
+        verdict={run.verdict ?? 'tentative'}
+        lines={run.equations.map((e) => `${lhs(e.name, result.kind === 'ode' ? result.time : undefined)} = ${e.latex}`)}
+      />
+      <div className="card">
       <dl className="facts">
         {best && (
           <>
@@ -90,6 +89,7 @@ function Side({ id }: { id: string }) {
         <dd>{run.config.seed}</dd>
       </dl>
       <Checks checks={best?.checks ?? (result.kind === 'ode' ? result.checks : [])} />
+      </div>
     </>
   )
 }
