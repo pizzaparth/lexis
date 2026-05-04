@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useEffect, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { api, type Check, type FrontRow, type OdeResult, type Run, type RunEvent, type StaticResult, type Verdict } from './api'
 import { Fit, Front, Legend, Phase, ROLES, States } from './charts'
 import { compact } from './Plot'
@@ -207,9 +207,34 @@ function Ladder(props: {
 }
 
 /** The equation, its verdict, and what can be done with it. */
-export function Verdicts({ verdict, lines, children }: { verdict: Verdict; lines: string[]; children?: ReactNode }) {
+export function Verdicts(props: { verdict: Verdict; lines: string[]; bar?: boolean; children?: ReactNode }) {
+  const { verdict, lines, bar = false, children } = props
+  const card = useRef<HTMLDivElement>(null)
+  const [passed, setPassed] = useState(false)
+  useEffect(() => {
+    const element = card.current
+    if (!element || !bar) return
+    const sight = new IntersectionObserver(([entry]) => entry && setPassed(!entry.isIntersecting && entry.boundingClientRect.top < 0))
+    sight.observe(element)
+    return () => sight.disconnect()
+  }, [bar])
   return (
-    <div className={`hero-card ${verdict}`}>
+    <>
+    {bar && (
+      <button
+        type="button"
+        className={`eq-bar ${passed ? 'shown' : ''}`}
+        aria-label="Back to the equation"
+        tabIndex={passed ? 0 : -1}
+        aria-hidden={!passed}
+        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      >
+        <i className={verdict} />
+        <Tex tex={lines[0] ?? ''} />
+        {lines.length > 1 && <span>and {lines.length - 1} more</span>}
+      </button>
+    )}
+    <div className={`hero-card ${verdict}`} ref={card}>
       <Seal verdict={verdict} />
       <Equation lines={lines} className={lines.length > 1 ? 'system' : ''} />
       <p className="verdict">
@@ -217,6 +242,7 @@ export function Verdicts({ verdict, lines, children }: { verdict: Verdict; lines
       </p>
       {children}
     </div>
+    </>
   )
 }
 
@@ -248,7 +274,7 @@ function Static({ result }: { result: StaticResult }) {
   const roles = ROLES.map(([r]) => r).filter((r) => result.points.role.includes(r))
   return (
     <>
-      <Verdicts verdict={candidate.verdict} lines={[`${lhs(result.target)} = ${candidate.latex}`]}>
+      <Verdicts bar verdict={candidate.verdict} lines={[`${lhs(result.target)} = ${candidate.latex}`]}>
         <dl className="numbers">
           <div>
             <dt>Held-out R²</dt>
@@ -355,7 +381,7 @@ function Static({ result }: { result: StaticResult }) {
 function Ode({ result }: { result: OdeResult }) {
   return (
     <>
-      <Verdicts verdict={result.verdict} lines={result.equations.map((e) => `${lhs(e.state, result.time)} = ${e.latex}`)}>
+      <Verdicts bar verdict={result.verdict} lines={result.equations.map((e) => `${lhs(e.state, result.time)} = ${e.latex}`)}>
       <p className="actions">
         <Copy label="Copy as text" text={result.equations.map((e) => `d${e.state}/d${result.time} = ${e.short}`).join('\n')} />
       </p>
