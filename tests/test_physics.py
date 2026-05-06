@@ -17,6 +17,8 @@ def test_units_parse():
     assert parse_unit("J") == parse_unit("N*m")
     assert parse_unit("").is_pure
     assert str(parse_unit("m/s^2")) == "m s^-2"
+    assert parse_unit("AU") == parse_unit("m")
+    assert parse_unit("AU^3/yr^2") == parse_unit("m^3/s^2")
     with pytest.raises(UnitError, match="unknown unit"):
         parse_unit("florps")
 

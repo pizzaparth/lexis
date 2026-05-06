@@ -12,6 +12,7 @@ Both modes reject `length + time` and `sin(length)`.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from fractions import Fraction
@@ -75,8 +76,10 @@ def parse_unit(text: str) -> Dimension:
         return PURE
     import pint
 
+    # Pint reads AU as an absorbance unit. In a table of measurements it means astronomical unit.
+    spelled = re.sub(r"\bAU\b", "au", text.replace("^", "**"))
     try:
-        found = _registry().parse_units(text.replace("^", "**")).dimensionality
+        found = _registry().parse_units(spelled).dimensionality
     except (pint.PintError, AttributeError, TypeError, ValueError, SyntaxError) as error:
         raise UnitError(f"unknown unit {text!r}") from error
     known = {name: i for i, (name, _) in enumerate(_BASE)}
