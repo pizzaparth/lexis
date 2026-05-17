@@ -1,0 +1,426 @@
+{
+ "settings": {
+  "rows": 200,
+  "seeds": 3,
+  "epochs": 10,
+  "evaluations_per_epoch": 9600
+ },
+ "environment": {
+  "lexis": "0.1.0",
+  "python": "3.15.2",
+  "machine": "arm64",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "pandas": "3.1.2",
+  "processor": "Apple M5"
+ },
+ "laws": [
+  {
+   "noise": 0.0,
+   "recovered": 68,
+   "runs": 75,
+   "rate": 0.9067
+  },
+  {
+   "noise": 0.01,
+   "recovered": 63,
+   "runs": 75,
+   "rate": 0.84
+  },
+  {
+   "noise": 0.05,
+   "recovered": 60,
+   "runs": 75,
+   "rate": 0.8
+  },
+  {
+   "noise": 0.1,
+   "recovered": 58,
+   "runs": 75,
+   "rate": 0.7733
+  }
+ ],
+ "systems": [
+  {
+   "noise": 0.0,
+   "recovered": 15,
+   "runs": 15,
+   "rate": 1.0
+  },
+  {
+   "noise": 0.01,
+   "recovered": 15,
+   "runs": 15,
+   "rate": 1.0
+  },
+  {
+   "noise": 0.05,
+   "recovered": 13,
+   "runs": 15,
+   "rate": 0.8667
+  },
+  {
+   "noise": 0.1,
+   "recovered": 10,
+   "runs": 15,
+   "rate": 0.6667
+  }
+ ],
+ "ablations": {
+  "full": {
+   "recovered": 68,
+   "runs": 75,
+   "rate": 0.9067
+  },
+  "no units": {
+   "recovered": 57,
+   "runs": 75,
+   "rate": 0.76
+  },
+  "no constant fitting": {
+   "recovered": 53,
+   "runs": 75,
+   "rate": 0.7067
+  }
+ },
+ "random": {
+  "runs": 40,
+  "supported": 0,
+  "tentative": 0,
+  "unsupported": 40
+ },
+ "supported_and_right": {
+  "supported": 272,
+  "recovered": 249
+ },
+ "median_seconds": 11.905000000000001,
+ "per_law": [
+  {
+   "name": "newton_second",
+   "title": "Newton's second law",
+   "law": "F = m*a",
+   "recovered": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  {
+   "name": "kinetic_energy",
+   "title": "Kinetic energy",
+   "law": "E = 0.5*m*v^2",
+   "recovered": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  {
+   "name": "spring_energy",
+   "title": "Spring energy",
+   "law": "E = 0.5*k*x^2",
+   "recovered": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  {
+   "name": "ohm",
+   "title": "Ohm's law",
+   "law": "I = V/R",
+   "recovered": [
+    3,
+    2,
+    3,
+    3
+   ]
+  },
+  {
+   "name": "pendulum",
+   "title": "Pendulum period",
+   "law": "T = 2*pi*sqrt(L/g)",
+   "recovered": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  {
+   "name": "kepler",
+   "title": "Kepler's third law",
+   "law": "P = 2*pi*sqrt(a^3/mu)",
+   "recovered": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  {
+   "name": "gravity",
+   "title": "Newtonian gravity",
+   "law": "F = G*m_1*m_2/r^2",
+   "recovered": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  {
+   "name": "ideal_gas",
+   "title": "Ideal gas law",
+   "law": "p = n*R*T/V",
+   "recovered": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  {
+   "name": "lens",
+   "title": "Thin lens",
+   "law": "f = 1/(1/d_1 + n/d_2)",
+   "recovered": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  {
+   "name": "parallel_resistors",
+   "title": "Parallel resistors",
+   "law": "R = R_1*R_2/(R_1 + R_2)",
+   "recovered": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  {
+   "name": "relativistic_mass",
+   "title": "Relativistic mass",
+   "law": "m = m_0/sqrt(1 - v^2/c^2)",
+   "recovered": [
+    3,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "velocity_addition",
+   "title": "Relativistic velocity addition",
+   "law": "w = (u + v)/(1 + u*v/c^2)",
+   "recovered": [
+    1,
+    1,
+    1,
+    0
+   ]
+  },
+  {
+   "name": "gaussian",
+   "title": "Gaussian density",
+   "law": "f = exp(-1*theta^2/2)/sqrt(2*pi)",
+   "recovered": [
+    3,
+    2,
+    1,
+    0
+   ]
+  },
+  {
+   "name": "decay",
+   "title": "Radioactive decay",
+   "law": "N = N_0*exp(-1*t/tau)",
+   "recovered": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  {
+   "name": "free_fall",
+   "title": "Uniform acceleration",
+   "law": "s = v_0*t + 0.5*a*t^2",
+   "recovered": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  {
+   "name": "energy_total",
+   "title": "Mechanical energy",
+   "law": "E = 0.5*m*v^2 + m*g*h",
+   "recovered": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  {
+   "name": "coulomb_field",
+   "title": "Field of a point charge",
+   "law": "E_f = q/(4*pi*epsilon*r^2)",
+   "recovered": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  {
+   "name": "lorentz_force",
+   "title": "Lorentz force",
+   "law": "F = q*(E_f + v*B*sin(theta))",
+   "recovered": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  {
+   "name": "damped_wave",
+   "title": "Damped wave",
+   "law": "x = A*exp(-1*b*t)*cos(omega*t)",
+   "recovered": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  {
+   "name": "distance",
+   "title": "Distance between points",
+   "law": "d = sqrt((x_2 - x_1)^2 + (y_2 - y_1)^2)",
+   "recovered": [
+    2,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "name": "bernoulli",
+   "title": "Bernoulli pressure",
+   "law": "p = p_0 + 0.5*rho*v^2",
+   "recovered": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  {
+   "name": "interference",
+   "title": "Two-beam interference",
+   "law": "I = I_1 + I_2 + 2*sqrt(I_1*I_2)*cos(delta)",
+   "recovered": [
+    0,
+    1,
+    1,
+    0
+   ]
+  },
+  {
+   "name": "barometric",
+   "title": "Barometric formula",
+   "law": "n = n_0*exp(-1*m*g*x/(k*T))",
+   "recovered": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  {
+   "name": "centre_of_mass",
+   "title": "Centre of mass",
+   "law": "r = (m_1*r_1 + m_2*r_2)/(m_1 + m_2)",
+   "recovered": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  {
+   "name": "planck",
+   "title": "Mean oscillator energy",
+   "law": "E = h*omega/(exp(h*omega/(k*T)) - 1)",
+   "recovered": [
+    2,
+    3,
+    0,
+    0
+   ]
+  }
+ ],
+ "per_system": [
+  {
+   "name": "oscillator",
+   "title": "Damped oscillator",
+   "recovered": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  {
+   "name": "lotka_volterra",
+   "title": "Predator and prey",
+   "recovered": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  {
+   "name": "van_der_pol",
+   "title": "Van der Pol oscillator",
+   "recovered": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  {
+   "name": "lorenz",
+   "title": "Lorenz attractor",
+   "recovered": [
+    3,
+    3,
+    3,
+    0
+   ]
+  },
+  {
+   "name": "sir",
+   "title": "SIR epidemic",
+   "recovered": [
+    3,
+    3,
+    1,
+    1
+   ]
+  }
+ ]
+}

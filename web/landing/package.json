@@ -1,0 +1,29 @@
+{
+  "name": "lexis-landing",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/tex.mjs && vite",
+    "check": "tsc --noEmit",
+    "build": "node scripts/tex.mjs && tsc --noEmit && vite build && vite build --ssr src/server.tsx --outDir .ssr --logLevel warn && node scripts/prerender.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@fontsource-variable/gabarito": "^5.3.1",
+    "lenis": "^1.3.32",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "katex": "^0.19.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

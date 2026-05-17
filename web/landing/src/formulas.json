@@ -1,0 +1,4 @@
+{
+  "before": "n = n_0\\, e^{-x}",
+  "after": "n = n_0\\, e^{-\\frac{m g x}{k T}}"
+}
