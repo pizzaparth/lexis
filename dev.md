@@ -15,9 +15,9 @@ This file is the working plan. `Lexis.md` holds the original requirements. Where
 | 4 | Units and physics constraints | Done |
 | 5 | Sparse regression and ODE discovery | Done |
 | 6 | Statistical validation and reports | Done |
-| 7 | Local workbench (web UI) | Not started |
-| 8 | Benchmarks and real-data case studies | Not started |
-| 9 | Landing page, README, release | Not started |
+| 7 | Local workbench (web UI) | Done |
+| 8 | Benchmarks and real-data case studies | Done |
+| 9 | Landing page, README, release | In progress |
 
 States: Not started, In progress, Done. A phase is Done only when every box in its section is ticked and its exit test passes.
 
@@ -46,6 +46,8 @@ All computation happens on the user's machine. There is no hosted backend, accou
 | Local server | FastAPI, Uvicorn | Small API, with server-sent events for live progress |
 | Web | React, TypeScript, Vite | Used for both the landing page and the workbench |
 | Equations on screen | KaTeX | Fast and works offline |
+| 3D scenes on the landing page | three.js, loaded after the text | The hero shows a surface being fitted, which needs depth |
+| Smooth scrolling | Lenis, on the landing page only | Native scrolling stays for touch and reduced motion |
 | Charts | Hand-written SVG with `d3-scale` | Four chart types do not justify a chart library |
 | Report plots | Matplotlib | Static SVG embedded in a single HTML file |
 | Tests | pytest, Hypothesis | Property tests suit expression trees |
@@ -87,20 +89,21 @@ Generation never judges its own output. `search` and `sparse` propose candidates
 
 ```
 src/lexis/
-  data/          loading, cleaning, splits, scaling, synthetic generators
+  data/          loading, cleaning, splits, scaling, library of known laws
   expr/          nodes, operators, evaluator, simplifier, parser, export
   search/        population, variation, constant fitting, Pareto archive
-  sparse/        term library, STLSQ, derivative estimation
-  physics/       dimensions, unit propagation, constraints
+  sparse/        term library, STLSQ
+  physics/       dimensions, unit propagation, unit repair, constraints
   validate/      metrics, bootstrap, residual tests, null test, verdicts
-  dynamics/      ODE simulation and trajectory comparison
+  dynamics/      derivative estimation, ODE discovery, simulation
   runs/          config schema, run folders, reproducibility
   report/        HTML report and plots
   server/        FastAPI app and the built workbench files
+  examples/      real datasets with provenance, ready-to-run TOML files
   cli.py
 tests/
 benchmarks/      equation suite, runner, committed results
-examples/        datasets with provenance, ready-to-run TOML files
+docs/            how the search and the verdicts work
 web/
   landing/       public site
   workbench/     local UI, built into src/lexis/server/static
@@ -117,6 +120,7 @@ lexis runs                                  # list past runs
 lexis show <run>                            # ranked candidates
 lexis report <run>                          # write the HTML report
 lexis rerun <run>                           # repeat a run and compare results
+lexis examples                              # copy the example data and experiments
 lexis ui                                    # start the local workbench
 ```
 
@@ -153,17 +157,19 @@ positive = ["period"]
 
 **Scaling.** Variables are divided by a scale factor and never shifted. A pure scale factor can be substituted back exactly and does not break dimensional analysis.
 
-**Units.** Dimensions are vectors of rational exponents. In `infer` mode a fitted constant may carry units, and the report states which units it needs. In `strict` mode only declared constants may carry units. Both modes reject expressions such as `length + time` and `sin(length)`.
+**Units.** Dimensions are vectors of rational exponents. In `infer` mode a fitted constant may carry units, and the report states which units it needs. In `strict` mode only declared constants may carry units. Both modes reject expressions such as `length + time` and `sin(length)`. During the search, a broken candidate is repaired first: the smallest broken part is multiplied by a product of variables that has the missing units.
 
-**Data splits.** Training data fits constants, validation data ranks candidates, and test data is read once at the end. The `extrapolate` split holds out the edge of the input range, which is where curve fits usually fail. ODE data is split by time or by trajectory, never by random rows.
+**Data splits.** Training data fits constants, validation data ranks candidates, and test data is read once at the end. The `extrapolate` split holds out the edge of the input range, which is where curve fits usually fail. ODE data is split by time, never by random rows.
 
 **ODEs.** Derivatives come from finite differences, Savitzky-Golay, or smoothing splines. Discovered systems are integrated from the initial conditions and compared with the observed path, since a good derivative fit can still give a bad trajectory.
 
 **Null test.** Lexis can shuffle the target and rerun the search with the same budget. If shuffled data yields an equally good equation, the result is reported as unsupported.
 
+**Choosing a candidate.** The simplest candidate within two standard errors of the best is chosen, and never one with more than twice the best error. One standard error let spurious terms in at 5% and 10% noise.
+
 **Verdicts.** Each candidate is labelled *supported*, *tentative*, or *unsupported*, with the checks behind the label. The word "law" is never used for a result.
 
-**Reproducibility.** Each run stores its config, seed, data hash, and package versions. A run limited by evaluation count is deterministic for a given seed. A run stopped by the clock is marked as not exactly repeatable.
+**Reproducibility.** Each run stores its config, seed, data hash, and package versions. A search is deterministic for a given seed and number of epochs. A run stopped by the clock records the epochs it completed, so `lexis rerun` can repeat it exactly.
 
 ## Phases
 
@@ -259,43 +265,43 @@ This phase completes the definition of done in `Lexis.md`.
 
 ### Phase 7: Local workbench
 
-- [ ] FastAPI endpoints for datasets, runs, and reports, bound to `127.0.0.1`
-- [ ] Runs execute in a separate process and can be cancelled
-- [ ] Live progress through server-sent events
-- [ ] New run screen: CSV preview, target, units, operators, budget
-- [ ] Run screen: live Pareto front, selected equation, fit, and residuals
-- [ ] ODE view: trajectories and phase portrait
-- [ ] Run history and side-by-side comparison
-- [ ] Empty, loading, and error states; keyboard access; light and dark themes
-- [ ] Built files ship inside the Python package, so users do not need Node
+- [x] FastAPI endpoints for datasets, runs, and reports, bound to `127.0.0.1`
+- [x] Runs execute in a separate process and can be cancelled
+- [x] Live progress through server-sent events
+- [x] New run screen: CSV preview, target, units, operators, budget
+- [x] Run screen: live Pareto front, selected equation, fit, and residuals
+- [x] ODE view: trajectories and phase portrait
+- [x] Run history and side-by-side comparison
+- [x] Empty, loading, and error states; keyboard access; light and dark themes
+- [x] Built files ship inside the Python package, so users do not need Node
 
 **Exit test:** a new user can go from `lexis ui` to a finished report without reading the docs.
 
 ### Phase 8: Benchmarks and case studies
 
-- [ ] 25 physics equations, with data generated by our own code
-- [ ] Recovery rate at 0%, 1%, 5%, and 10% noise, over several seeds
-- [ ] Recovery judged by symbolic equivalence as well as low error
-- [ ] Ablations: units on and off, constant fitting on and off
-- [ ] False-discovery rate on random data
-- [ ] Case study: Kepler's third law from real planetary data
-- [ ] Case study: lynx and hare populations, including where the model falls short
-- [ ] Source and licence recorded for each real dataset
-- [ ] `make bench` regenerates every published number
+- [x] 25 physics equations, with data generated by our own code
+- [x] Recovery rate at 0%, 1%, 5%, and 10% noise, over several seeds
+- [x] Recovery judged by equivalence to the law, not by low error (constants are refitted to noise-free data, and the match must be exact)
+- [x] Ablations: units on and off, constant fitting on and off
+- [x] False-discovery rate on random data
+- [x] Case study: Kepler's third law from real planetary data
+- [x] Case study: lynx and hare populations, including where the model falls short
+- [x] Source and licence recorded for each real dataset
+- [x] `make bench` regenerates every published number
 
 **Exit test:** results are committed with hardware, seeds, and versions. Failures are listed with the successes.
 
 ### Phase 9: Landing page and release
 
-- [ ] React landing page in `web/landing`
-- [ ] Hero replays the recorded log of a real run as candidates improve
-- [ ] Sections: the problem, how it works, case studies, benchmarks, install
-- [ ] Benchmark figures read from the committed results file
-- [ ] Responsive, accessible, respects reduced motion, Lighthouse 95 or higher
+- [x] React landing page in `web/landing`
+- [x] Hero replays the recorded log of a real run as candidates improve
+- [x] Sections: the problem, how it works, case studies, benchmarks, install
+- [x] Benchmark figures read from the committed results file
+- [x] Responsive, accessible, respects reduced motion, Lighthouse 95 or higher
 - [ ] Deployed to Vercel from `web/landing`
-- [ ] README: one-line pitch, demo recording, quick start, results, design notes, limitations
-- [ ] Short docs: how the search works, how verdicts are decided, how to add an operator
-- [ ] Version 0.1.0 tagged, with a wheel attached to the GitHub release
+- [x] README: one-line pitch, demo recording, quick start, results, design notes, limitations
+- [x] Short docs: how the search works, how verdicts are decided, how to add an operator
+- [x] Version 0.1.0 tagged, with a wheel attached to the GitHub release
 
 **Exit test:** someone who has never seen the project can say what it does after 30 seconds on the page, and can install and run it in under 3 minutes.
 
