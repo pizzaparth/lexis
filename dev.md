@@ -17,7 +17,7 @@ This file is the working plan. `Lexis.md` holds the original requirements. Where
 | 6 | Statistical validation and reports | Done |
 | 7 | Local workbench (web UI) | Done |
 | 8 | Benchmarks and real-data case studies | Done |
-| 9 | Landing page, README, release | In progress |
+| 9 | Landing page, README, release | Done |
 
 States: Not started, In progress, Done. A phase is Done only when every box in its section is ticked and its exit test passes.
 
@@ -298,7 +298,7 @@ This phase completes the definition of done in `Lexis.md`.
 - [x] Sections: the problem, how it works, case studies, benchmarks, install
 - [x] Benchmark figures read from the committed results file
 - [x] Responsive, accessible, respects reduced motion, Lighthouse 95 or higher
-- [ ] Deployed to Vercel from `web/landing`
+- [x] Deployed to Vercel from `web/landing`: https://pizzalexis.vercel.app
 - [x] README: one-line pitch, demo recording, quick start, results, design notes, limitations
 - [x] Short docs: how the search works, how verdicts are decided, how to add an operator
 - [x] Version 0.1.0 tagged, with a wheel attached to the GitHub release

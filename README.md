@@ -2,6 +2,8 @@
 
 **Lexis searches your data for a short equation, then tries to prove it wrong.**
 
+[See it work on the website](https://pizzalexis.vercel.app)
+
 Give it the six planets Kepler knew in 1618. It returns `period = 364.8 * distance^(3/2)`, which predicts
 the length of Neptune's year to within 0.06%. Neptune was found 228 years later.
 
